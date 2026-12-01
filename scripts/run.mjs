@@ -13,6 +13,6 @@ const runtime=candidates.find(candidate=>{
   try{return Number(execFileSync(candidate,['--version'],{encoding:'utf8',windowsHide:true}).trim().replace(/^v/,'').split('.')[0])>=24;}catch{return false;}
 });
 if(!runtime){console.error('Instale Node.js 24 ou defina NODE24_PATH com o caminho do executável.');process.exit(1);}
-const child=spawn(runtime,action==='test'?['--test','server/service.test.mjs']:['server/index.mjs'],{cwd:root,stdio:'inherit',windowsHide:true});
+const child=spawn(runtime,action==='test'?['--test','server/service.test.mjs','server/static.test.mjs']:['server/index.mjs'],{cwd:root,stdio:'inherit',windowsHide:true});
 child.on('error',()=>{console.error('Não foi possível iniciar o Node.js 24.');process.exitCode=1;});
 child.on('exit',code=>{process.exitCode=code??1;});

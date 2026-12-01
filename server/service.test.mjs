@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname, resolve, basename } from 'node:path';
 import { createApp } from './index.mjs';
 
 const image={base64:Buffer.from([137,80,78,71,13,10,26,10]).toString('base64')};
@@ -107,7 +107,7 @@ test('SQLite preserva tickets e ocorrências após reinício',async()=>{
     await f.close();f=await fixture({database});
     assert.equal((await f.request('/api/tickets/'+t.id,{token})).status,200);
     assert.equal((await f.request('/api/incidents/'+i.id,{token:fiscal})).data.incident.photos.length,4);
-  }finally{await f.close();rmSync(dir,{recursive:true,force:true});}
+  }finally{await f.close();assert.equal(dirname(resolve(dir)),resolve(tmpdir()));assert.ok(basename(dir).startsWith('bluezone-test-'));rmSync(dir,{recursive:true,force:true});}
 });
 test('origem externa, JSON malformado e caminhos privados são rejeitados',async()=>{
   const f=await fixture();try{

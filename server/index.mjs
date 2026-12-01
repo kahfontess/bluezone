@@ -1,8 +1,9 @@
+import { serveLocalInterface } from './static.mjs';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { openService, InputError } from './service.mjs';
-export function createApp({database=':memory:',now}={}) {
+export function createApp({database=':memory:',now,staticDirectory}={}) {
   const service=openService(database,now),rates=new Map();
   const server=http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
@@ -14,6 +15,7 @@ export function createApp({database=':memory:',now}={}) {
         res.setHeader('Access-Control-Allow-Origin',req.headers.origin);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');res.setHeader('Access-Control-Allow-Methods','GET, POST, DELETE, OPTIONS');}
       if(req.method==='OPTIONS'){res.writeHead(204);return res.end();}
       const url=new URL(req.url,'http://localhost');
+      if(serveLocalInterface(req,res,staticDirectory,url))return;
       if(req.method==='GET'&&url.pathname==='/api/health')return send(200,{environment:'local-test',service:'bluezone',serverNow:Date.now()});
       let body={};
       if(req.method==='POST'){
@@ -46,6 +48,6 @@ export function createApp({database=':memory:',now}={}) {
   server.on('close',()=>service.close());return server;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const server=createApp({database:process.env.BLUEZONE_DATABASE??resolve('.local/bluezone.sqlite')});
+  const server=createApp({database:process.env.BLUEZONE_DATABASE??resolve('.local/bluezone.sqlite'),staticDirectory:resolve('.local/web')});
   server.listen(Number(process.env.PORT??18092),'127.0.0.1',()=>console.log('BlueZone local: http://127.0.0.1:18092 · somente dados fictícios'));
 }

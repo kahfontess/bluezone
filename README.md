@@ -85,9 +85,9 @@ flutter test
 flutter build web
 ```
 
-Os **nove testes de API passaram localmente em 01/12/2026**, usando HTTP e SQLite reais. Verificam perfis e expiração, placas e durações, reenvios simultâneos, consulta sem resultado, cancelamento e isolamento, quatro imagens e idempotência de ocorrências, acesso privado às imagens, persistência após reiniciar e rejeição de origem externa/JSON inválido.
+Os **dez testes de API e entrega da interface passaram localmente em 01/12/2026**, usando HTTP e SQLite reais. Verificam perfis e expiração, placas e durações, reenvios simultâneos, consulta sem resultado, cancelamento e isolamento, quatro imagens e idempotência de ocorrências, acesso privado às imagens, persistência após reiniciar e rejeição de origem externa/JSON inválido.
 
-Os testes Flutter de domínio, contrato HTTP e telas, os dois testes JUnit e as compilações ainda estão **pendentes de execução**. O workflow verifica o cidadão e o fiscal separadamente e gera artefatos locais; não publica um site. Câmera física, comportamento visual no Android e comunicação entre dois aplicativos em emuladores também precisam de verificação. O código escrito não é apresentado como uma integração já homologada.
+Os **sete testes Flutter**, a análise estática e a compilação web do cidadão passaram no GitHub Actions. O módulo fiscal também passou nos **dois testes JUnit** e gerou seu **APK debug**, conforme o [workflow 46639455698](https://github.com/kahfontess/bluezone/actions/runs/46639455698), commit `764f266`. O workflow gera artefatos para execução local; não publica um site. Câmera física, comportamento visual no Android e comunicação entre os dois aplicativos em emuladores ainda precisam de verificação.
 
 ## Limites e próximos passos
 
@@ -97,3 +97,25 @@ O objetivo atual é demonstrar organização de regras, comunicação entre Flut
 
 
 No VS Code, as tarefas de API e testes usam `node scripts/run.mjs server` e `node scripts/run.mjs test`. O iniciador seleciona Node 24 instalado ou o runtime local do Codex quando disponível. Em outra máquina, instale Node 24 ou informe `NODE24_PATH`; caminhos pessoais não são gravados no repositório.
+
+
+## Abrir a interface compilada localmente
+
+Nesta cópia entregue, uma compilação Flutter web aprovada no GitHub Actions foi instalada em `.local/web`, fora do Git e separada do banco. Execute na raiz:
+
+```sh
+node scripts/run.mjs server
+```
+
+Abra **http://127.0.0.1:18092/** para o módulo cidadão.
+
+A mesma porta entrega a interface Flutter real e a API local. Foram conferidos por HTTP o HTML, o inicializador Flutter, o JavaScript compilado e a saúde da API. O teste de arquivos também verifica que caminhos privados e arquivos fora da pasta pública não são entregues. Essa verificação HTTP não substitui a conferência visual num navegador.
+
+Ao clonar o código em outro computador, a compilação ignorada pelo Git não estará presente. Gere-a com o Flutter instalado:
+
+```sh
+cd citizen
+flutter build web --output ../.local/web
+```
+
+Depois inicie o servidor na raiz. Também é possível baixar o artefato web de uma execução aprovada do workflow e colocar seu conteúdo em `.local/web`. Artefatos do GitHub expiram; o código e as instruções de compilação permanecem no repositório.
