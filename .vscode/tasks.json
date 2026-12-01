@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "API BlueZone local · Node 24",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/run.mjs",
+        "server"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Testar API BlueZone",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/run.mjs",
+        "test"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

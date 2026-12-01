@@ -1,0 +1,16 @@
+node_modules/
+.local/
+.env*
+!.env.example
+**/.dart_tool/
+**/.flutter-plugins*
+**/build/
+**/.gradle/
+**/.idea/
+**/local.properties
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase_app_id_file.json
+*.jks
+*.keystore
+*.log
