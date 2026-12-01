@@ -78,7 +78,9 @@ class MainActivity : Activity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 busy = false; controls.forEach { it.isEnabled = true }
-                result.fold(done, { error -> status.text = error.message ?: "Não foi possível conectar à API local. Tente novamente." })
+                result.fold({ value ->
+                    runCatching { done(value) }.onFailure { status.text = "A resposta da API local é inválida. Tente novamente." }
+                }, { error -> status.text = error.message ?: "Não foi possível conectar à API local. Tente novamente." })
             }
         }
     }
@@ -111,13 +113,19 @@ class MainActivity : Activity() {
     private fun capture() {
         if (!requireSession()) return
         if (photos.size >= 4) { status.text = "As quatro imagens já foram adicionadas."; return }
+        busy = true; controls.forEach { it.isEnabled = false }
         try { startActivityForResult(Intent(MediaStore.ACTION_IMAGE_CAPTURE), 701) }
-        catch (_: Exception) { status.text = "Câmera indisponível. Nenhuma imagem foi adicionada." }
+        catch (_: Exception) {
+            busy = false; controls.forEach { it.isEnabled = true }
+            status.text = "Câmera indisponível. Nenhuma imagem foi adicionada."
+        }
     }
     @Deprecated("Legacy camera result kept for a dependency-free local prototype")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != 701 || resultCode != RESULT_OK || photos.size >= 4) return
+        if (requestCode != 701) return
+        busy = false; controls.forEach { it.isEnabled = true }
+        if (resultCode != RESULT_OK || photos.size >= 4) return
         @Suppress("DEPRECATION") val bitmap = data?.extras?.get("data") as? Bitmap
         if (bitmap == null) { status.text = "Captura cancelada ou imagem indisponível."; return }
         val output = ByteArrayOutputStream()
